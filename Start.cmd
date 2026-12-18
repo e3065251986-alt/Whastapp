@@ -2,20 +2,21 @@
 setlocal
 cd /d "%~dp0" || exit /b 1
 title WhatsApp - Keep this window open
-set "NODE=node-v24.22.3-win-x64"
-if exist "%NODE%\node.exe" goto ready
-echo Downloading and verifying Node.js ...
-powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; $f='%NODE%.zip'; Invoke-WebRequest -UseBasicParsing ('https://nodejs.org/dist/v24.22.3/'+$f) -OutFile $f; if ((Get-FileHash $f -Algorithm SHA256).Hash -ne 'e612af99f626ab415ea225af6bce5c971feb448cb5cae250bb1c3fa50c5f7d9f'){throw 'Checksum mismatch'}; Expand-Archive -LiteralPath $f -DestinationPath ."
+if not exist "runtime.tgz" goto extract
+if not exist "bridge.js" goto extract
+echo Checking Node.js and application files ...
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; if ((Get-FileHash -LiteralPath 'runtime.tgz' -Algorithm SHA256).Hash -ne '90283d97fbcf182930d297bce08dfb7209e7433495a66aa5ae02eab7b23ec7ab'){throw 'Damaged archive. Download and extract again.'}; $f='node-v24.22.3-win-x64.exe'; if (!(Test-Path -LiteralPath $f)){Invoke-WebRequest -UseBasicParsing 'https://nodejs.org/dist/v24.22.3/win-x64/node.exe' -OutFile ($f+'.download'); if ((Get-FileHash -LiteralPath ($f+'.download')).Hash -ne '86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6'){throw 'Download failed verification'}; Move-Item -LiteralPath ($f+'.download') -Destination $f}; if ((Get-FileHash -LiteralPath $f).Hash -ne '86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6'){throw 'Node verification failed'}"
 if errorlevel 1 goto failed
-:ready
-set "PATH=%CD%\%NODE%;%PATH%"
-if exist "node_modules\.installed" goto launch
-echo Installing dependencies ...
-call "%NODE%\npm.cmd" ci --ignore-scripts --no-audit --no-fund
+if exist "node_modules\.90283d97fbcf182930d297bce08dfb7209e7433495a66aa5ae02eab7b23ec7ab" goto launch
+echo Unpacking dependencies ...
+"%SystemRoot%\System32\tar.exe" -xzf runtime.tgz
 if errorlevel 1 goto failed
-echo ready>node_modules\.installed
+echo ready>node_modules\.90283d97fbcf182930d297bce08dfb7209e7433495a66aa5ae02eab7b23ec7ab
 :launch
 echo Opening your browser. Keep this window open.
-"%NODE%\node.exe" bridge.js --desktop
+".\node-v24.22.3-win-x64.exe" bridge.js --desktop
+goto failed
+:extract
+echo Please select Extract All on the ZIP first, then run Start.cmd from the extracted folder.
 :failed
 pause
