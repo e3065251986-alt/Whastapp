@@ -1,3 +1,4 @@
+import { dashboard } from "./windows.js";
 import { fileURLToPath } from "node:url";
 import makeSocket, {
   useMultiFileAuthState,
@@ -10,6 +11,7 @@ import { upload } from "./sync.js";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 process.umask(0o077);
 const db = open();
+const page = process.argv.includes("--desktop") ? dashboard() : null;
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 async function connect() {
   const { state, saveCreds } = await useMultiFileAuthState(".state/auth");
@@ -27,7 +29,9 @@ async function connect() {
   sock.ev.on(
     "connection.update",
     ({ connection, qr: code, lastDisconnect }) => {
-      if (code && process.stdout.isTTY) qr.generate(code, { small: true });
+      page?.update(code, connection);
+      if (!page && code && process.stdout.isTTY)
+        qr.generate(code, { small: true });
       if (connection === "open") console.log("WhatsApp connected");
       if (connection === "close") {
         const status = lastDisconnect?.error?.output?.statusCode;

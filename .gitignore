@@ -3,3 +3,4 @@ node_modules/
 .state/
 archive/
 *.sqlite*
+node-v*-win-x64*
