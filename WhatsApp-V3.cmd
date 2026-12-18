@@ -1,7 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0" || exit /b 1
-title WhatsApp - Keep this window open
+title WhatsApp V3 - Keep this window open
+echo WhatsApp V3 - Starting...
 if not exist "runtime.tgz" goto extract
 if not exist "bridge.js" goto extract
 echo Checking Node.js and application files ...
@@ -17,6 +18,6 @@ echo Opening your browser. Keep this window open.
 ".\node-v24.22.3-win-x64.exe" bridge.js --desktop
 goto failed
 :extract
-echo Please select Extract All on the ZIP first, then run Start.cmd from the extracted folder.
+echo Please select Extract All on the ZIP first, then run WhatsApp-V3.cmd from the extracted folder.
 :failed
 pause
